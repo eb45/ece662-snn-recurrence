@@ -14,6 +14,7 @@ passed, so you can collect a few at a time):
   results/main_table.csv  every planned (dataset, arm), A to E plus LTC: final accuracy per seed,
                           mean and std, and who still owes which seed (full 64-epoch runs only)
   results/grid_table.csv  DVS128 seed-2026 placement x W_rec setting grid, blank cells to run
+  results/efficiency_table.csv  DVS128 spikes / SynOps / MACs per arm, from runs/<run>/efficiency.json
 """
 
 import argparse
@@ -261,6 +262,51 @@ def grid_table(rows):
     return out
 
 
+# Efficiency (ltc/hardware/evaluate_efficiency.py) on DVS128, one row per arm.
+# Inputs are results/runs/<run>/efficiency.json, copies of each run's
+# efficiency_summary.json scored on its final-epoch checkpoint.pt.
+EFF_ARMS = (("A", "control_s"), ("B", "rec_fc_frozen_s"), ("C", "rec_fc_s"),
+            ("D", "rec_fc_rlr1e-4_s"), ("E", "rec_fc_wd1.0_anchor_s"),
+            ("LTC cplx", "ltc_cplx_dvs128_s"), ("LTC simple", "ltc_simple_dvs128_s"))
+EFF_METRICS = ("total_spikes", "total_synops", "recurrent_synops",
+               "input_dense_macs", "gate_dense_macs")
+
+
+def efficiency_table():
+    """Mean and std over seeds of accuracy, spikes, SynOps and dense MACs per clip."""
+    found = {}
+    names = sorted(os.listdir(RUNS)) if os.path.isdir(RUNS) else []
+    for n in names:
+        e = read_json(os.path.join(RUNS, n, "efficiency.json"))
+        if e is None:
+            continue
+        for arm, prefix in EFF_ARMS:
+            seed = n[len(prefix):]
+            if n.startswith(prefix) and seed.isdigit():
+                found.setdefault(arm, {})[int(seed)] = e
+    out = []
+    for arm, prefix in EFF_ARMS:
+        runs = found.get(arm, {})
+        if not runs:
+            continue
+        seeds = [s for s in SEEDS if s in runs] + sorted(s for s in runs if s not in SEEDS)
+        vals = {"accuracy": [runs[s]["accuracy"] for s in seeds],
+                "spike_activity": [runs[s]["normalized_spike_activity"] for s in seeds]}
+        for m in EFF_METRICS:
+            vals[m] = [runs[s]["metrics"][m]["mean"] for s in seeds]
+        row = {"dataset": "dvs128", "arm": arm, "model": ARM_NAMES.get(arm, arm),
+               "seeds": " ".join(map(str, seeds)),
+               "clips": runs[seeds[0]]["num_clips"]}
+        for k, v in vals.items():
+            row[f"{k}_mean"] = _fmt(statistics.mean(v)) if k in ("accuracy", "spike_activity") \
+                else round(statistics.mean(v))
+            sd = statistics.stdev(v) if len(v) > 1 else None
+            row[f"{k}_std"] = "" if sd is None else (
+                _fmt(sd) if k in ("accuracy", "spike_activity") else round(sd))
+        out.append(row)
+    return out
+
+
 def collect(run_dirs):
     os.makedirs(RUNS, exist_ok=True)
     for d in run_dirs:
@@ -287,6 +333,7 @@ def rebuild():
     write_csv(os.path.join(RESULTS, "summary.csv"), rows)
     write_csv(os.path.join(RESULTS, "main_table.csv"), main_table(rows))
     write_csv(os.path.join(RESULTS, "grid_table.csv"), grid_table(rows))
+    write_csv(os.path.join(RESULTS, "efficiency_table.csv"), efficiency_table())
     print(f"summary.csv: {len(rows)} runs")
     return rows
 
