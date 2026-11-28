@@ -1,5 +1,5 @@
 dataset,arm,model,seeds,clips,accuracy_mean,accuracy_std,spike_activity_mean,spike_activity_std,total_spikes_mean,total_spikes_std,total_synops_mean,total_synops_std,recurrent_synops_mean,recurrent_synops_std,input_dense_macs_mean,input_dense_macs_std,gate_dense_macs_mean,gate_dense_macs_std
-dvs128,A,control,1 2,288,0.9288,0.0074,0.0173,0.0012,774378,52938,553831453,30315714,0,0,603979776,0,0,0
+dvs128,A,control,2026 1 2,288,0.9271,0.006,0.0173,0.0008,773979,37439,555724624,21685792,0,0,603979776,0,0,0
 dvs128,B,frozen W_rec,2026 1 2,288,0.9248,0.0122,0.0163,0.0001,729396,5842,529827555,6626972,1296889,16505,603979776,0,0,0
 dvs128,C,learned W_rec (lr 1e-3),2026 1 2,288,0.8993,0.0217,0.0171,0.001,766241,46542,505790154,26211990,1083650,23613,603979776,0,0,0
 dvs128,D,slow W_rec (lr 1e-4),2026 1 2,288,0.9282,0.002,0.0159,0.0017,710454,73880,510952351,38064147,1298752,17221,603979776,0,0,0
