@@ -31,6 +31,9 @@ ARMS = {
     "D": "D: slow W_rec (lr 1e-4)",
     "E": "E: anchored W_rec (wd 1)",
 }
+# Same arm colors and markers as plot_poster.py: grays for arms that never learn W_rec.
+STYLE = {"A": ("#5c5c5c", "o"), "B": ("#a3a3a3", "s"), "C": ("#257de0", "o"),
+         "D": ("#f47230", "D"), "E": ("#00b894", "^")}
 TITLES = {"dvs128": "DVS128 Gesture (T=16)", "dvsgc-96u": "DVS-GC 96-u (T=32)",
           "dvsgc-81p": "DVS-GC 81-p (T=16)"}
 
@@ -108,8 +111,9 @@ def main():
             n_seeds = min(len(by_gap[g]) for g in gaps)
             for ax, data in ((top, by_gap), (bot, relative(by_gap))):
                 ms = [mean_std(data[g]) for g in gaps]
-                ax.errorbar(gaps, [m for m, _ in ms], yerr=[s for _, s in ms], marker="o",
-                            capsize=3, color=f"C{i}", label=f"{label} (n={n_seeds})")
+                col, mk = STYLE[arm]
+                ax.errorbar(gaps, [m for m, _ in ms], yerr=[s for _, s in ms], marker=mk, lw=2,
+                            capsize=3, color=col, label=f"{label} (n={n_seeds})")
         if chance.get(ds):
             top.axhline(chance[ds], color="gray", ls="--", lw=1, label="chance")
         bot.axhline(1.0, color="gray", ls=":", lw=1)
