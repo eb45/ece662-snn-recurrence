@@ -1,0 +1,2 @@
+{"epoch": 0, "train_loss": 0.07718954752294385, "train_acc": 0.26445578231292516, "test_acc": 0.4513888888888889, "best_test_acc": 0.4513888888888889, "train_sec": 97.7, "epoch_sec": 103.2, "peak_gpu_gb": 15.5}
+{"epoch": 1, "train_loss": 0.062449621708214685, "train_acc": 0.4583333333333333, "test_acc": 0.5625, "best_test_acc": 0.5625, "train_sec": 95.7, "epoch_sec": 101.1, "peak_gpu_gb": 15.5}

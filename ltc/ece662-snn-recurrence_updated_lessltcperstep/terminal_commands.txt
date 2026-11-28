@@ -1,0 +1,36 @@
+activate venv in new terminal:
+source "$HOME/venvs/ece662-py312/bin/activate"
+
+enter the project terminal:
+cd /home/users/acc123/ece662-snn-recurrence_updated
+
+source /home/users/acc123/venvs/ece662-py312/bin/activate
+pip install --no-deps dvsgc
+
+build cache (1 time):
+sbatch build_cache.sbatch
+sbatch build_extra_cache.sbatch
+
+
+2 epoch check:
+DATA_ROOT=/home/users/acc123/dvs128_gesture \
+EPOCHS=2 \
+RUN_NAME=control_debug \
+sbatch --time=00:45:00 train_control.sbatch
+
+full training run: **RENAME THE RUN SO IT DOESN'T RESUME THE OLD ARCH'S CHECKPOINT
+DATA_ROOT=/home/users/acc123/dvs128_gesture \
+EPOCHS=64 \
+RUN_NAME=ltc_dvs128_s2026 \
+sbatch train_control.sbatch
+
+check training run:
+squeue -u "$USER"
+tail -f logs/lsm_JOBID.out
+
+params/neuron count:
+params: 4,276,186   LTC neurons per step: 698,990
+
+
+squeue -u "$USER"
+tail -f logs/lsm_13934647.out
