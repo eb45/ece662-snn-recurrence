@@ -1,0 +1,202 @@
+{
+  "metadata": {
+    "cli": {
+      "root": "/hpc/home/ah670/dvs128_gesture",
+      "run": "/work/ah670/ece662_runs/rec_fc_frozen_s1",
+      "model": "recurrent",
+      "model_file": "recurrent_model.py",
+      "ltc_file": null,
+      "data_file": "dvs_data.py",
+      "import_dir": [],
+      "checkpoint": "/work/ah670/ece662_runs/rec_fc_frozen_s1/checkpoint.pt",
+      "model_kwargs": null,
+      "out": "/work/ah670/efficiency/rec_fc_frozen_s1",
+      "T": null,
+      "batch_size": 2,
+      "num_workers": 4,
+      "seed": 2026,
+      "device": "cuda",
+      "amp": true,
+      "readout_last": null
+    },
+    "resolved_model_kwargs": {
+      "channels": 128,
+      "num_classes": 11,
+      "in_channels": 2,
+      "input_size": 128,
+      "rec_layers": [
+        "fc"
+      ],
+      "rec_init": "orthogonal",
+      "rec_gain": 0.5,
+      "freeze_rec": true
+    },
+    "T": 16,
+    "readout_last": null,
+    "checkpoint": "/work/ah670/ece662_runs/rec_fc_frozen_s1/checkpoint.pt",
+    "model_file": "/hpc/home/ah670/ece662-snn-recurrence/recurrent_model.py",
+    "data_file": "/hpc/home/ah670/ece662-snn-recurrence/dvs_data.py",
+    "ltc_file": null,
+    "model_kind": "recurrent",
+    "run": "/work/ah670/ece662_runs/rec_fc_frozen_s1",
+    "root": "/hpc/home/ah670/dvs128_gesture",
+    "output_dir": "/work/ah670/efficiency/rec_fc_frozen_s1",
+    "torch_version": "2.6.0+cu124"
+  },
+  "num_clips": 288,
+  "expected_clips": 288,
+  "test_coverage_verified": true,
+  "ordered_test_loader": true,
+  "inference_precision": "autocast_fp16",
+  "accuracy": 0.9375,
+  "definition": "Structural spike-triggered SynOps; input and LTC-gate dense MACs separate; not measured hardware energy.",
+  "exclusions": [
+    "bias",
+    "BatchNorm",
+    "pooling",
+    "voting",
+    "sigmoid",
+    "elementwise neuron/state updates",
+    "routing",
+    "memory accesses"
+  ],
+  "zero_weight_policy": "Count all structural connections; no pruning assumed",
+  "conv_padding_policy": "SynOps exclude virtual padding; conventional dense input MACs include kernel padding positions",
+  "normalized_spike_activity": 0.016218102383371458,
+  "metrics": {
+    "total_spikes": {
+      "mean": 725038.4409722222,
+      "std": 300687.35009792674,
+      "minimum": 230314,
+      "maximum": 1982943
+    },
+    "feedforward_synops": {
+      "mean": 535360310.3958333,
+      "std": 192021491.88544756,
+      "minimum": 188379312,
+      "maximum": 1210400034
+    },
+    "recurrent_synops": {
+      "mean": 1315811.5555555555,
+      "std": 148547.24335159519,
+      "minimum": 945664,
+      "maximum": 1630720
+    },
+    "total_synops": {
+      "mean": 536676121.9513889,
+      "std": 192009924.53235453,
+      "minimum": 189552816,
+      "maximum": 1211995426
+    },
+    "input_dense_macs": {
+      "mean": 603979776.0,
+      "std": 0.0,
+      "minimum": 603979776,
+      "maximum": 603979776
+    },
+    "gate_dense_macs": {
+      "mean": 0.0,
+      "std": 0.0,
+      "minimum": 0,
+      "maximum": 0
+    },
+    "total_dense_macs": {
+      "mean": 603979776.0,
+      "std": 0.0,
+      "minimum": 603979776,
+      "maximum": 603979776
+    },
+    "neuron_time_steps": {
+      "mean": 44705504.0,
+      "std": 0.0,
+      "minimum": 44705504,
+      "maximum": 44705504
+    }
+  },
+  "neuron_layers": {
+    "conv_stack.2": {
+      "type": "LIFNode",
+      "mean_spikes_per_clip": 483352.2361111111,
+      "neuron_time_steps_per_clip": 33554432.0,
+      "spikes_per_neuron_per_step": 0.014405019167396758
+    },
+    "conv_stack.6": {
+      "type": "LIFNode",
+      "mean_spikes_per_clip": 153355.375,
+      "neuron_time_steps_per_clip": 8388608.0,
+      "spikes_per_neuron_per_step": 0.01828138530254364
+    },
+    "conv_stack.10": {
+      "type": "LIFNode",
+      "mean_spikes_per_clip": 56321.00347222222,
+      "neuron_time_steps_per_clip": 2097152.0,
+      "spikes_per_neuron_per_step": 0.02685594724284278
+    },
+    "conv_stack.14": {
+      "type": "LIFNode",
+      "mean_spikes_per_clip": 19225.121527777777,
+      "neuron_time_steps_per_clip": 524288.0,
+      "spikes_per_neuron_per_step": 0.036669009261661105
+    },
+    "conv_stack.18": {
+      "type": "LIFNode",
+      "mean_spikes_per_clip": 9883.666666666666,
+      "neuron_time_steps_per_clip": 131072.0,
+      "spikes_per_neuron_per_step": 0.07540639241536458
+    },
+    "head.3.lif": {
+      "type": "LIFNode",
+      "mean_spikes_per_clip": 2741.940972222222,
+      "neuron_time_steps_per_clip": 8192.0,
+      "spikes_per_neuron_per_step": 0.3347095913357205
+    },
+    "head.6": {
+      "type": "LIFNode",
+      "mean_spikes_per_clip": 159.09722222222223,
+      "neuron_time_steps_per_clip": 1760.0,
+      "spikes_per_neuron_per_step": 0.09039614898989899
+    }
+  },
+  "weighted_layers": {
+    "conv_stack.0": {
+      "type": "Conv2d",
+      "metric": "input_dense_macs",
+      "mean_ops_per_clip": 603979776.0
+    },
+    "conv_stack.4": {
+      "type": "Conv2d",
+      "metric": "feedforward_synops",
+      "mean_ops_per_clip": 366294963.5555556
+    },
+    "conv_stack.8": {
+      "type": "Conv2d",
+      "metric": "feedforward_synops",
+      "mean_ops_per_clip": 109109416.8888889
+    },
+    "conv_stack.12": {
+      "type": "Conv2d",
+      "metric": "feedforward_synops",
+      "mean_ops_per_clip": 41836282.666666664
+    },
+    "conv_stack.16": {
+      "type": "Conv2d",
+      "metric": "feedforward_synops",
+      "mean_ops_per_clip": 14249614.222222222
+    },
+    "head.2": {
+      "type": "Linear",
+      "metric": "feedforward_synops",
+      "mean_ops_per_clip": 3568419.5555555555
+    },
+    "head.3.rec": {
+      "type": "Linear",
+      "metric": "recurrent_synops",
+      "mean_ops_per_clip": 1315811.5555555555
+    },
+    "head.5": {
+      "type": "Linear",
+      "metric": "feedforward_synops",
+      "mean_ops_per_clip": 301613.50694444444
+    }
+  }
+}

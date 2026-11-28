@@ -11,7 +11,9 @@ Every number in the final report and poster comes from this folder.
 | `main_table.csv` | Every planned (dataset, arm), A to E plus LTC: final-epoch accuracy per seed, mean and std, gap-8 accuracy, W_rec drift. Seeds not run yet say `to run (<owner>)`. |
 | `grid_table.csv` | DVS128 seed-2026 grid: W_rec placement (fc, conv5, conv5+fc) x learning setting, with final accuracy and drift. Cells not run yet say `to run (August)`. |
 
-Both CSVs are rebuilt from `runs/` by `collect_results.py`, so never edit them by hand.
+| `efficiency_table.csv` | DVS128 per-arm mean and std over seeds of accuracy, spikes, SynOps (W_rec part separate), dense input MACs and LTC gate MACs per test clip. Built from `runs/<run>/efficiency.json`, which are copies of `efficiency_summary.json` from `ltc/hardware/evaluate_efficiency.py` run on each final-epoch `checkpoint.pt` with `--amp`. |
+
+All CSVs are rebuilt from `runs/` by `collect_results.py`, so never edit them by hand.
 
 ## Adding results
 
