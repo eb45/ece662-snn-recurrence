@@ -1,0 +1,29 @@
+{
+  "best_test_acc": 0.9131944444444444,
+  "dataset": "dvs128",
+  "num_classes": 11,
+  "params": 4276186,
+  "neurons_per_step": 698990,
+  "args": {
+    "dataset": "dvs128",
+    "root": "/home/users/acc123/dvs128_gesture",
+    "out": "/home/users/acc123/ece662_runs/ltc_dvs128_s2026",
+    "epochs": 64,
+    "batch_size": 8,
+    "accum": 2,
+    "T": 16,
+    "channels": 128,
+    "opt": "adam",
+    "lr": 0.001,
+    "loss": "mse",
+    "seed": 2026,
+    "num_workers": 4,
+    "no_amp": false,
+    "no_resume": false,
+    "seq_len": 4,
+    "class_num": 3,
+    "alpha_min": 0.5,
+    "alpha_max": 0.7,
+    "no_repeat": false
+  }
+}
