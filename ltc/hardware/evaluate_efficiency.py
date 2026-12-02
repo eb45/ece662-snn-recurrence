@@ -19,8 +19,9 @@ directory, while the default output is always beside this script.
 
 Scope: the supplied Conv-BN-LIF-MaxPool CSNN, RecurrentCSNN and feed-forward
 LTCConvCell/LTCDenseCell CSNN. LIF emission is before pooling; the supplied
-LTC conv cells pool BEFORE spiking. Activity is counted at the actual neuron
-or LTC-cell spike output, before any later pooling/voting. Synaptic processing
+LTC variants may pool before or after spiking. Post-spike pooling is observed
+at its input when it receives the cell's current spk tensor; otherwise activity
+is counted at the neuron or LTC-cell output, before later pooling/voting. Synaptic processing
 is counted at the actual Conv2d/Linear INPUT (after intervening pooling).
 A recurrent spike contributes only when fed through rec(s) at the next step:
 initial feedback zeros cost zero event SynOps, and final spikes do not create
@@ -35,7 +36,10 @@ actual calls, with both FF and feedback processing.
 First-layer event-count frames are treated as dense inputs: report conventional
 MACs separately (including kernel padding positions, one MAC per weight/output
 position/time step). The two continuous-valued LTC gates per cell are counted
-separately as gate_dense_macs, including their state-dependent inputs. Dense
+separately as gate_dense_macs, including their state-dependent inputs. The
+simplified ElementwiseGate contributes two weighted terms (MAC equivalents)
+per neuron per call: one input weight and one state weight. Its bias and
+sigmoid are excluded, as for the dense gates. Dense
 gate work is NOT reported as spike-driven SynOps. total_dense_macs is the sum
 of input_dense_macs and gate_dense_macs; MACs and SynOps are not added together.
 Do not equate sensor event counts to neuron spikes. Biases, BN, pooling,
@@ -71,6 +75,20 @@ def is_ltc_cell(module):
     return type(module).__name__ in ('LTCConvCell', 'LTCDenseCell')
 
 
+def is_elementwise_gate(module):
+    return type(module).__name__ == 'ElementwiseGate'
+
+
+def validate_elementwise_gate(module, features, path):
+    """Accept the supplied two-input elementwise gate with three parameter vectors."""
+    expected = {'input_weight', 'state_weight', 'bias'}
+    parameters = dict(module.named_parameters(recurse=False))
+    if set(parameters) != expected or any(module.children()):
+        raise ValueError(f'{path}: expected ElementwiseGate with only {sorted(expected)}.')
+    if any(tuple(value.shape) != (features,) for value in parameters.values()):
+        raise ValueError(f'{path}: ElementwiseGate parameters must have shape ({features},).')
+
+
 class SpikeCounter:
     """Reduce spikes immediately to one integer counter per layer and clip."""
 
@@ -88,10 +106,30 @@ class SpikeCounter:
         for name, module in nodes:
             self.layers[name] = {'type': type(module).__name__,
                                  'observation': 'cell_spike_output' if is_ltc_cell(module) else 'output'}
+            if type(module).__name__ == 'LTCConvCell':
+                for child in module.children():
+                    if isinstance(child, nn.MaxPool2d):
+                        self.handles.append(child.register_forward_pre_hook(
+                            self._pool_input_hook(name, module)))
             self.handles.append(module.register_forward_hook(self._output_hook(name)))
+
+    def _pool_input_hook(self, name, cell):
+        def hook(module, inputs):
+            if self.active and inputs and inputs[0] is getattr(cell, 'spk', None):
+                self._record(name, inputs[0], 's')
+                self.prepool_calls[name] = self.prepool_calls.get(name, 0) + 1
+                self.layers[name]['observation'] = 'cell_spikes_before_pooling'
+        return hook
 
     def _output_hook(self, name):
         def hook(module, inputs, output):
+            if not self.active:
+                return
+            prepool_calls = self.prepool_calls.pop(name, 0)
+            if prepool_calls:
+                if not isinstance(output, torch.Tensor) or prepool_calls != output.shape[0]:
+                    raise ValueError(f'{name}: expected one post-spike pooling call per time step.')
+                return
             # RecurrentLIF switches this child to single-step inside forward.
             # The supplied LTC cells loop internally and return [T,B,...].
             mode = 'm' if is_ltc_cell(module) else getattr(module, 'step_mode', 's')
@@ -103,6 +141,7 @@ class SpikeCounter:
     def start_batch(self, batch_size):
         self.batch_size = batch_size
         self.counts, self.opportunities, self.invalid = {}, {}, {}
+        self.prepool_calls = {}
         self.active = True
 
     def _record(self, name, spikes, mode):
@@ -151,7 +190,7 @@ class SynapticCounter:
         self.handles, self.layers = [], {}
         self.active = False
         weighted = [(n, m) for n, m in model.named_modules()
-                    if isinstance(m, (nn.Conv2d, nn.Linear))]
+                    if isinstance(m, (nn.Conv2d, nn.Linear)) or is_elementwise_gate(m)]
         ltc_cells = [(n, m) for n, m in model.named_modules() if is_ltc_cell(m)]
         first_layer = 'conv_stack.0.conv1_x' if ltc_cells else 'conv_stack.0'
         if not weighted or weighted[0][0] != first_layer:
@@ -170,12 +209,39 @@ class SynapticCounter:
                       'gate_dense_macs' if name in gate_paths else
                       'recurrent_synops' if name in recurrent_paths else 'feedforward_synops')
             self.layers[name] = dict(type=type(module).__name__, metric=metric)
-            self.handles.append(module.register_forward_hook(self._hook(name)))
+            if is_elementwise_gate(module):
+                if name not in gate_paths:
+                    raise ValueError(f'{name}: ElementwiseGate must be an LTC time-constant gate.')
+                self.layers[name]['macs_per_neuron'] = 2
+                hook = self._elementwise_gate_hook(name)
+            else:
+                hook = self._hook(name)
+            self.handles.append(module.register_forward_hook(hook))
 
     def start_batch(self, batch_size):
         self.batch_size = batch_size
         self.counts, self.invalid = {}, {}
         self.active = True
+
+    def _elementwise_gate_hook(self, name):
+        def hook(module, inputs, output):
+            if not self.active:
+                return
+            if len(inputs) != 2:
+                raise ValueError(f'{name}: expected input and state tensors.')
+            x, state = inputs
+            if x.ndim not in (2, 3) or x.shape != state.shape or output.shape != x.shape:
+                raise ValueError(f'{name}: expected matching [B,F] or [T,B,F] gate tensors.')
+            steps, batch = (x.shape[:2] if x.ndim == 3 else (1, x.shape[0]))
+            if batch != self.batch_size or x.shape[-1] != module.input_weight.numel():
+                raise ValueError(f'{name}: unexpected gate batch or feature dimension.')
+            counts = torch.full((batch,), 2 * steps * x.shape[-1],
+                                dtype=torch.int64, device=x.device)
+            if name not in self.counts:
+                self.counts[name] = counts
+            else:
+                self.counts[name] += counts
+        return hook
 
     def _hook(self, name):
         def hook(module, inputs, output):
@@ -265,14 +331,24 @@ def validate_ltc_layout(model):
             if getattr(cell, 'recurrent', False):
                 raise ValueError(f'{name}: recurrent LTCDenseCell needs separate feedback accounting; '
                                  'this adapter supports the supplied feed-forward LTC CSNN.')
-            weights = ('layer1_x', 'layer1_tauM', 'layer1_tauAdp')
+            weights = ('layer1_x',)
             expected_type = nn.Linear
         for suffix in weights:
             path = f'{name}.{suffix}'
             if not isinstance(modules.get(path), expected_type):
                 raise ValueError(f'{path} must be {expected_type.__name__}.')
             expected_weights.add(path)
-    actual_weights = {n for n, m in modules.items() if isinstance(m, (nn.Conv2d, nn.Linear))}
+        if kind == 'LTCDenseCell':
+            for suffix in ('layer1_tauM', 'layer1_tauAdp'):
+                path = f'{name}.{suffix}'
+                gate = modules.get(path)
+                if is_elementwise_gate(gate):
+                    validate_elementwise_gate(gate, cell.layer1_x.out_features, path)
+                elif not isinstance(gate, nn.Linear):
+                    raise ValueError(f'{path} must be Linear or the supplied ElementwiseGate.')
+                expected_weights.add(path)
+    actual_weights = {n for n, m in modules.items()
+                      if isinstance(m, (nn.Conv2d, nn.Linear)) or is_elementwise_gate(m)}
     if actual_weights != expected_weights:
         raise ValueError(f'Unexpected LTC weighted layers: missing={sorted(expected_weights-actual_weights)}, '
                          f'extra={sorted(actual_weights-expected_weights)}.')
