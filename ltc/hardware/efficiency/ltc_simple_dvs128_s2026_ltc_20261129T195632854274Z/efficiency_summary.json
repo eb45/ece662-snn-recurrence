@@ -31,7 +31,7 @@
     "model_kind": "ltc",
     "run": "/home/users/acc123/hardware/ltc_simple_s2026/ltc_simple_dvs128_s2026",
     "root": "/home/users/acc123/dvs128_gesture",
-    "output_dir": "/home/users/acc123/hardware/efficiency/ltc_simple_dvs128_s2026_ltc_20261129T195632854274Z",
+    "output_dir": "/home/users/acc123/hardware/efficiency/ltc_simple_dvs128_s2026_ltc_20261202T011840348303Z",
     "torch_version": "2.6.0+cu124"
   },
   "num_clips": 288,
