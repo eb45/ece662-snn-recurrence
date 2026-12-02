@@ -1,0 +1,262 @@
+{
+  "metadata": {
+    "cli": {
+      "root": "/home/users/acc123/dvs128_gesture",
+      "run": "ltc_simple_s1/ltc_simple_dvs128_s1",
+      "model": "ltc",
+      "model_file": "ltc_simple_s1/models.py",
+      "ltc_file": "ltc_simple_s1/ltc.py",
+      "data_file": "dvs_data.py",
+      "import_dir": [],
+      "checkpoint": null,
+      "model_kwargs": null,
+      "out": null,
+      "T": null,
+      "batch_size": 2,
+      "num_workers": 4,
+      "seed": 2026,
+      "device": "cuda",
+      "amp": true,
+      "readout_last": null
+    },
+    "resolved_model_kwargs": {
+      "channels": 128
+    },
+    "T": 16,
+    "readout_last": null,
+    "checkpoint": "/home/users/acc123/hardware/ltc_simple_s1/ltc_simple_dvs128_s1/best.pt",
+    "model_file": "/home/users/acc123/hardware/ltc_simple_s1/models.py",
+    "data_file": "/home/users/acc123/hardware/dvs_data.py",
+    "ltc_file": "/home/users/acc123/hardware/ltc_simple_s1/ltc.py",
+    "model_kind": "ltc",
+    "run": "/home/users/acc123/hardware/ltc_simple_s1/ltc_simple_dvs128_s1",
+    "root": "/home/users/acc123/dvs128_gesture",
+    "output_dir": "/home/users/acc123/hardware/efficiency/ltc_simple_dvs128_s1_ltc_20261202T004603519222Z",
+    "torch_version": "2.6.0+cu124"
+  },
+  "num_clips": 288,
+  "expected_clips": 288,
+  "test_coverage_verified": true,
+  "ordered_test_loader": true,
+  "inference_precision": "autocast_fp16",
+  "accuracy": 0.9236111111111112,
+  "definition": "Structural spike-triggered SynOps; input and LTC-gate dense MACs separate; not measured hardware energy.",
+  "exclusions": [
+    "bias",
+    "BatchNorm",
+    "pooling",
+    "voting",
+    "sigmoid",
+    "elementwise neuron/state updates",
+    "routing",
+    "memory accesses"
+  ],
+  "zero_weight_policy": "Count all structural connections; no pruning assumed",
+  "conv_padding_policy": "SynOps exclude virtual padding; conventional dense input MACs include kernel padding positions",
+  "normalized_spike_activity": 0.039564326492102626,
+  "metrics": {
+    "total_spikes": {
+      "mean": 1768743.15625,
+      "std": 607170.638524718,
+      "minimum": 918479,
+      "maximum": 4001433
+    },
+    "feedforward_synops": {
+      "mean": 1184398099.3472223,
+      "std": 278113041.752032,
+      "minimum": 743674492,
+      "maximum": 2133506748
+    },
+    "recurrent_synops": {
+      "mean": 0.0,
+      "std": 0.0,
+      "minimum": 0,
+      "maximum": 0
+    },
+    "total_synops": {
+      "mean": 1184398099.3472223,
+      "std": 278113041.752032,
+      "minimum": 743674492,
+      "maximum": 2133506748
+    },
+    "input_dense_macs": {
+      "mean": 603979776.0,
+      "std": 0.0,
+      "minimum": 603979776,
+      "maximum": 603979776
+    },
+    "gate_dense_macs": {
+      "mean": 804559744.0,
+      "std": 0.0,
+      "minimum": 804559744,
+      "maximum": 804559744
+    },
+    "total_dense_macs": {
+      "mean": 1408539520.0,
+      "std": 0.0,
+      "minimum": 1408539520,
+      "maximum": 1408539520
+    },
+    "neuron_time_steps": {
+      "mean": 44705504.0,
+      "std": 0.0,
+      "minimum": 44705504,
+      "maximum": 44705504
+    }
+  },
+  "neuron_layers": {
+    "conv_stack.0": {
+      "type": "LTCConvCell",
+      "mean_spikes_per_clip": 1112709.3125,
+      "neuron_time_steps_per_clip": 33554432.0,
+      "spikes_per_neuron_per_step": 0.03316132165491581
+    },
+    "conv_stack.1": {
+      "type": "LTCConvCell",
+      "mean_spikes_per_clip": 469836.2083333333,
+      "neuron_time_steps_per_clip": 8388608.0,
+      "spikes_per_neuron_per_step": 0.056008840600649513
+    },
+    "conv_stack.2": {
+      "type": "LTCConvCell",
+      "mean_spikes_per_clip": 133675.59722222222,
+      "neuron_time_steps_per_clip": 2097152.0,
+      "spikes_per_neuron_per_step": 0.06374149190054999
+    },
+    "conv_stack.3": {
+      "type": "LTCConvCell",
+      "mean_spikes_per_clip": 35117.52777777778,
+      "neuron_time_steps_per_clip": 524288.0,
+      "spikes_per_neuron_per_step": 0.06698136859469944
+    },
+    "conv_stack.4": {
+      "type": "LTCConvCell",
+      "mean_spikes_per_clip": 15337.913194444445,
+      "neuron_time_steps_per_clip": 131072.0,
+      "spikes_per_neuron_per_step": 0.11701899104648167
+    },
+    "head.2": {
+      "type": "LTCDenseCell",
+      "mean_spikes_per_clip": 1910.6041666666667,
+      "neuron_time_steps_per_clip": 8192.0,
+      "spikes_per_neuron_per_step": 0.2332280476888021
+    },
+    "head.4": {
+      "type": "LTCDenseCell",
+      "mean_spikes_per_clip": 155.99305555555554,
+      "neuron_time_steps_per_clip": 1760.0,
+      "spikes_per_neuron_per_step": 0.08863241792929293
+    }
+  },
+  "weighted_layers": {
+    "conv_stack.0.conv1_x": {
+      "type": "Conv2d",
+      "metric": "input_dense_macs",
+      "mean_ops_per_clip": 603979776.0
+    },
+    "conv_stack.0.conv_tauM": {
+      "type": "Conv2d",
+      "metric": "gate_dense_macs",
+      "mean_ops_per_clip": 301989888.0
+    },
+    "conv_stack.0.conv_tauAdp": {
+      "type": "Conv2d",
+      "metric": "gate_dense_macs",
+      "mean_ops_per_clip": 301989888.0
+    },
+    "conv_stack.1.conv1_x": {
+      "type": "Conv2d",
+      "metric": "feedforward_synops",
+      "mean_ops_per_clip": 717229109.7777778
+    },
+    "conv_stack.1.conv_tauM": {
+      "type": "Conv2d",
+      "metric": "gate_dense_macs",
+      "mean_ops_per_clip": 75497472.0
+    },
+    "conv_stack.1.conv_tauAdp": {
+      "type": "Conv2d",
+      "metric": "gate_dense_macs",
+      "mean_ops_per_clip": 75497472.0
+    },
+    "conv_stack.2.conv1_x": {
+      "type": "Conv2d",
+      "metric": "feedforward_synops",
+      "mean_ops_per_clip": 342428205.3333333
+    },
+    "conv_stack.2.conv_tauM": {
+      "type": "Conv2d",
+      "metric": "gate_dense_macs",
+      "mean_ops_per_clip": 18874368.0
+    },
+    "conv_stack.2.conv_tauAdp": {
+      "type": "Conv2d",
+      "metric": "gate_dense_macs",
+      "mean_ops_per_clip": 18874368.0
+    },
+    "conv_stack.3.conv1_x": {
+      "type": "Conv2d",
+      "metric": "feedforward_synops",
+      "mean_ops_per_clip": 96474057.77777778
+    },
+    "conv_stack.3.conv_tauM": {
+      "type": "Conv2d",
+      "metric": "gate_dense_macs",
+      "mean_ops_per_clip": 4718592.0
+    },
+    "conv_stack.3.conv_tauAdp": {
+      "type": "Conv2d",
+      "metric": "gate_dense_macs",
+      "mean_ops_per_clip": 4718592.0
+    },
+    "conv_stack.4.conv1_x": {
+      "type": "Conv2d",
+      "metric": "feedforward_synops",
+      "mean_ops_per_clip": 23368920.888888888
+    },
+    "conv_stack.4.conv_tauM": {
+      "type": "Conv2d",
+      "metric": "gate_dense_macs",
+      "mean_ops_per_clip": 1179648.0
+    },
+    "conv_stack.4.conv_tauAdp": {
+      "type": "Conv2d",
+      "metric": "gate_dense_macs",
+      "mean_ops_per_clip": 1179648.0
+    },
+    "head.2.layer1_x": {
+      "type": "Linear",
+      "metric": "feedforward_synops",
+      "mean_ops_per_clip": 4687639.111111111
+    },
+    "head.2.layer1_tauM": {
+      "type": "ElementwiseGate",
+      "metric": "gate_dense_macs",
+      "macs_per_neuron": 2,
+      "mean_ops_per_clip": 16384.0
+    },
+    "head.2.layer1_tauAdp": {
+      "type": "ElementwiseGate",
+      "metric": "gate_dense_macs",
+      "macs_per_neuron": 2,
+      "mean_ops_per_clip": 16384.0
+    },
+    "head.4.layer1_x": {
+      "type": "Linear",
+      "metric": "feedforward_synops",
+      "mean_ops_per_clip": 210166.45833333334
+    },
+    "head.4.layer1_tauM": {
+      "type": "ElementwiseGate",
+      "metric": "gate_dense_macs",
+      "macs_per_neuron": 2,
+      "mean_ops_per_clip": 3520.0
+    },
+    "head.4.layer1_tauAdp": {
+      "type": "ElementwiseGate",
+      "metric": "gate_dense_macs",
+      "macs_per_neuron": 2,
+      "mean_ops_per_clip": 3520.0
+    }
+  }
+}
